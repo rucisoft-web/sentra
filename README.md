@@ -50,6 +50,17 @@ Buka `http://localhost:8000` untuk landing page, lalu klik **Masuk Demo**.
 
 > **APP_KEY penting.** File arsip dienkripsi dengan `APP_KEY`. Kalau key diganti, file lama tidak bisa dibuka lagi, jadi jalankan ulang `migrate:fresh --seed` untuk demo.
 
+### Instalasi produksi (tanpa data demo)
+
+```bash
+php artisan migrate --force
+php artisan sentra:install-production     # data referensi + akun Document Controller & IT Admin + data awal kontrak
+```
+
+Perintah ini hanya berjalan di database kosong. Data awal kontrak dibaca dari `database/data/kontrak-awal.json` (tidak disimpan di Git, lihat `database/data/README.md`); tambahkan `--no-contracts` untuk melewatinya. Set `ARCHIVE_DEMO_MODE=false`. Di cPanel cukup jalankan `bash deploy/install-cpanel.sh` (lihat [PANDUAN-CPANEL.md](PANDUAN-CPANEL.md)).
+
+Panduan pemakaian untuk semua peran ada di aplikasi: menu **Bantuan → Panduan Penggunaan** (`/panduan`). Tangkapan layarnya ada di `public/images/panduan/`.
+
 CSS sudah di-build ke `public/css/sentra.css`, jadi **npm tidak wajib**. Kalau tampilan diubah, build ulang dengan `npm install && npm run build:css`.
 
 ### Penjadwal (opsional, untuk pengingat otomatis)

@@ -29,6 +29,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/documents/{document}/versions/{version}/raw', [Controllers\FileController::class, 'raw'])->name('documents.raw');
     Route::get('/documents/{document}/versions/{version}/download', [Controllers\FileController::class, 'download'])->name('documents.download');
     Route::post('/documents/{document}/versions', [Controllers\DocumentController::class, 'uploadVersion'])->name('documents.versions.store');
+    Route::post('/documents/{document}/attach-scan', [Controllers\DocumentController::class, 'attachScan'])->middleware('mfa')->name('documents.attach-scan');
     Route::get('/documents/{document}/compare', [Controllers\DocumentController::class, 'compare'])->name('documents.compare');
     Route::post('/documents/{document}/checkout', [Controllers\DocumentController::class, 'checkout'])->name('documents.checkout');
     Route::post('/documents/{document}/release', [Controllers\DocumentController::class, 'release'])->name('documents.release');
@@ -87,6 +88,11 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Tautan dari sistem lain (Asset Care / CRM / BSC / VHP) — AC-10
     Route::get('/link/{system}/{record}', [Controllers\LinkController::class, 'resolve'])->name('link.resolve');
 
+    // Panduan penggunaan (semua peran) & akun saya
+    Route::get('/panduan', [Controllers\GuideController::class, 'index'])->name('guide.index');
+    Route::get('/akun/kata-sandi', [Controllers\AccountController::class, 'edit'])->name('account.password');
+    Route::put('/akun/kata-sandi', [Controllers\AccountController::class, 'updatePassword'])->name('account.password.update');
+
     Route::get('/notifications', [Controllers\NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/read', [Controllers\NotificationController::class, 'readAll'])->name('notifications.read');
 
@@ -95,6 +101,8 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/users', [Admin\UserController::class, 'index'])->name('users.index');
         Route::post('/users', [Admin\UserController::class, 'store'])->name('users.store');
         Route::put('/users/{user}', [Admin\UserController::class, 'update'])->name('users.update');
+        Route::post('/users/{user}/reset-password', [Admin\UserController::class, 'resetPassword'])->name('users.reset-password');
+        Route::post('/users/{user}/reset-mfa', [Admin\UserController::class, 'resetMfa'])->name('users.reset-mfa');
         Route::post('/users/{user}/token', [Admin\UserController::class, 'token'])->name('users.token');
         Route::get('/master', [Admin\MasterController::class, 'index'])->name('master.index');
         Route::post('/master/{kind}', [Admin\MasterController::class, 'store'])->name('master.store');

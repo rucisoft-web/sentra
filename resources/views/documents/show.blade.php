@@ -192,6 +192,18 @@
     </div>
     @endif
 
+    @if($u->hasRole('doc_controller') && in_array($document->status, ['published','archived','superseded']) && !$document->current_version_id && $document->versions->isEmpty())
+    <div class="card card-accent border-l-gold-500 p-4 space-y-2">
+        <div class="section-title">Lampirkan scan dokumen asli</div>
+        <p class="text-xs text-slate-600">Dokumen ini berasal dari data awal dan belum memiliki file. Unggah scan dokumen yang sudah ditandatangani; file langsung menjadi versi berlaku v1.0 (memerlukan MFA, tercatat di audit trail).</p>
+        <form method="POST" action="{{ route('documents.attach-scan', $document) }}" enctype="multipart/form-data" class="space-y-2">@csrf
+            <input type="file" name="file" class="input" required>
+            <input name="change_note" placeholder="Keterangan (opsional), mis. scan asli dari Binder Hijau" class="input">
+            <button class="btn btn-gold btn-sm w-full">Lampirkan scan (MFA)</button>
+        </form>
+    </div>
+    @endif
+
     @if($canEdit && $document->status !== 'disposed')
     <div class="card card-accent border-l-indigo-600 p-4 space-y-3">
         <div class="section-title">Versi & check-out</div>

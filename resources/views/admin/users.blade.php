@@ -27,6 +27,12 @@
             <label class="flex items-center gap-1 text-xs"><input type="checkbox" name="can_bulk_export" value="1" @checked($usr->can_bulk_export)> Ekspor massal</label>
             <button class="btn btn-outline btn-sm">Simpan</button>
         </form>
+        @if($usr->role !== 'service' && auth()->user()->hasRole('it_admin'))
+        <div class="flex flex-wrap gap-2">
+            <form method="POST" action="{{ route('admin.users.reset-password', $usr) }}">@csrf<button class="btn btn-outline btn-sm">Reset kata sandi</button></form>
+            <form method="POST" action="{{ route('admin.users.reset-mfa', $usr) }}">@csrf<button class="btn btn-outline btn-sm">Reset MFA{{ $usr->mfa_confirmed_at ? '' : ' (belum dipasang)' }}</button></form>
+        </div>
+        @endif
         @if($usr->role === 'service')<form method="POST" action="{{ route('admin.users.token', $usr) }}">@csrf<button class="btn btn-gold btn-sm">Terbitkan token API</button></form>@endif
         @else
             <span class="badge bg-navy-50 text-navy-700">{{ $usr->roleLabel() }}</span>

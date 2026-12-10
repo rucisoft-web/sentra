@@ -26,6 +26,10 @@ class MfaController extends Controller
             AuditLogger::log('mfa_failed', $user, 'Kode MFA salah');
             return back()->withErrors(['code' => 'Kode MFA tidak valid atau kedaluwarsa.']);
         }
+        if (! $user->mfa_confirmed_at) {
+            $user->forceFill(['mfa_confirmed_at' => now()])->save();
+            AuditLogger::log('mfa_verified', $user, 'Aplikasi autentikator berhasil dipasang');
+        }
         $request->session()->put('mfa_verified_at', now()->timestamp);
         AuditLogger::log('mfa_verified', $user, 'Verifikasi MFA berhasil');
         return redirect($request->session()->pull('mfa_intended', route('dashboard')))->with('success', 'MFA terverifikasi selama '.config('archive.mfa_ttl_minutes').' menit.');

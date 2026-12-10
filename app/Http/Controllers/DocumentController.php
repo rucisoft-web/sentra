@@ -174,6 +174,27 @@ class DocumentController extends Controller
         return back()->with('success', 'Versi '.$v->label().' diunggah (SHA-256 '.substr($v->checksum, 0, 12).'…). Ajukan untuk review agar menjadi sah.');
     }
 
+    /**
+     * Data awal (arsip lama yang sudah sah, mis. kontrak bertanda tangan dari binder) yang belum punya file:
+     * Document Controller melampirkan hasil scan langsung sebagai versi berlaku v1.0, tanpa alur review.
+     * Hanya untuk dokumen Berlaku/Arsip yang belum memiliki versi sama sekali; tercatat di audit trail.
+     */
+    public function attachScan(Request $request, Document $document)
+    {
+        $this->requireRole('doc_controller');
+        abort_unless(in_array($document->status, ['published', 'archived', 'superseded']) && ! $document->current_version_id && ! $document->versions()->exists(), 422,
+            'Lampiran scan langsung hanya untuk data awal yang belum memiliki file.');
+        $request->validate(['file' => $this->fileRules(true), 'change_note' => 'nullable|string|max:500']);
+
+        DB::transaction(function () use ($request, $document) {
+            $v = $this->storeVersion($document, $request, 1, 0, $request->change_note ?: 'Scan dokumen asli (data awal)');
+            $v->forceFill(['status' => 'final', 'locked' => true, 'approved_by' => $request->user()->id, 'approved_at' => now()])->save();
+            $document->update(['current_version_id' => $v->id]);
+            AuditLogger::log('document.published', $document, "Scan dokumen sah dilampirkan sebagai {$v->label()} (data awal, SHA-256 {$v->checksum})", [], null, null, null, $v->checksum);
+        });
+        return back()->with('success', 'Scan dokumen dilampirkan sebagai versi berlaku v1.0.');
+    }
+
     public function compare(Request $request, Document $document)
     {
         $this->authorizeDocument($document);
