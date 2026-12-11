@@ -74,6 +74,16 @@ class ProductionInstallTest extends TestCase
         $this->artisan('sentra:install-production')->assertFailed();
     }
 
+    public function test_live_landing_and_login_have_no_demo_wording(): void
+    {
+        config(['archive.demo_mode' => false]);
+        foreach (['/', '/login'] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            $this->assertDoesNotMatchRegularExpression('/demo/i', strip_tags($html), "Teks 'demo' masih tampil di {$url}");
+        }
+        $this->get('/')->assertSee('Masuk ke SENTRA');
+    }
+
     public function test_guide_mfa_enrollment_password_change_and_scan_attachment(): void
     {
         config(['archive.demo_mode' => false]);
