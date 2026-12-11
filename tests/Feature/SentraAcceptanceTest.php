@@ -30,7 +30,7 @@ class SentraAcceptanceTest extends TestCase
     public function test_every_demo_user_can_open_main_pages(): void
     {
         $pages = ['/dashboard', '/documents', '/search?q=sertifikat', '/legal', '/policies', '/meetings', '/action-items',
-            '/access-requests', '/notifications', '/tasks', '/module/finance', '/module/marketing', '/module/hr', '/module/operations'];
+            '/access-requests', '/notifications', '/tasks', '/panduan', '/akun/kata-sandi', '/module/finance', '/module/marketing', '/module/hr', '/module/operations'];
         foreach (User::where('role', '!=', 'service')->get()->reject->isAccessExpired() as $u) {
             foreach ($pages as $p) {
                 $this->actingAs($u)->get($p)->assertOk();

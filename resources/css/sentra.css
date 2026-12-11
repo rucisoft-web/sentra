@@ -62,3 +62,9 @@
   .pita-warna{height:3px;background:linear-gradient(90deg,var(--k-hijau-gp) 33%,var(--k-emas) 33% 66%,var(--k-marun) 66%)}
   .statistik{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-variant-numeric:tabular-nums}
 }
+
+/* Panduan penggunaan */
+@layer components {
+  .guide-anchor{scroll-margin-top:6rem}
+  @media print { #sidebar, header, .guide-toc { display:none !important } .lg\:pl-72{padding-left:0 !important} }
+}

@@ -55,6 +55,24 @@ class UserController extends Controller
         return back()->with('success', 'Pengguna diperbarui.');
     }
 
+    public function resetPassword(Request $request, User $user)
+    {
+        $this->requireRole('it_admin');
+        abort_if($user->role === 'service', 422, 'Service account tidak memakai kata sandi.');
+        $pwd = Str::password(12, symbols: false);
+        $user->update(['password' => $pwd]);
+        AuditLogger::log('admin.user_updated', $user, 'Kata sandi direset oleh IT Admin');
+        return back()->with('success', "Kata sandi sementara {$user->email}: {$pwd} (sampaikan melalui kanal aman; minta pengguna menggantinya di menu Akun Saya).");
+    }
+
+    public function resetMfa(Request $request, User $user)
+    {
+        $this->requireRole('it_admin');
+        $user->forceFill(['mfa_secret' => \App\Services\Totp::generateSecret(), 'mfa_confirmed_at' => null])->save();
+        AuditLogger::log('admin.user_updated', $user, 'MFA direset oleh IT Admin');
+        return back()->with('success', "MFA {$user->email} direset. Kunci penyiapan baru tampil saat pengguna membuka halaman verifikasi MFA.");
+    }
+
     public function token(Request $request, User $user)
     {
         $this->requireRole('it_admin');
