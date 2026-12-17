@@ -25,3 +25,6 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Data awal produksi (berisi data kontrak/mitra GPCH) — jangan di-commit ke repositori publik.
+/database/data/*.json

@@ -27,7 +27,7 @@ class AuditEvent extends Model
         'hold.placed' => 'Legal hold dipasang', 'hold.released' => 'Legal hold dilepas', 'disposal.requested' => 'Usulan pemusnahan',
         'disposal.approved' => 'Pemusnahan disetujui', 'disposal.rejected' => 'Pemusnahan ditolak', 'disposal.executed' => 'Pemusnahan dieksekusi',
         'disposal.blocked' => 'Pemusnahan diblokir', 'search' => 'Pencarian', 'export' => 'Ekspor data', 'acknowledged' => 'Acknowledgement',
-        'reminder.sent' => 'Pengingat dikirim', 'admin.user_updated' => 'Admin: pengguna diubah', 'admin.master_updated' => 'Admin: master data',
+        'reminder.sent' => 'Pengingat dikirim', 'admin.user_updated' => 'Admin: pengguna diubah', 'admin.master_updated' => 'Admin: master data', 'system.installed' => 'Sistem dipasang (produksi)',
         'api.access' => 'Akses API', 'action_item.updated' => 'Action item diperbarui',
     ];
 

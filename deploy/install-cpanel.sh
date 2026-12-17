@@ -49,15 +49,38 @@ chmod 600 .env
 echo "→ Menguji koneksi database…"
 "$PHP_BIN" artisan db:show >/dev/null 2>&1 || "$PHP_BIN" artisan migrate:status >/dev/null 2>&1 || true
 
-if [ "${1:-}" = "--reset" ]; then
-  echo "⚠ Reset total: semua tabel dihapus lalu diisi ulang data demo."
+MODE="${1:-}"
+confirm() { # $1 = kata yang harus diketik
+  read -r -p "Ketik $1 untuk melanjutkan (semua data di database akan DIHAPUS): " ANS
+  [ "$ANS" = "$1" ] || { echo "Dibatalkan."; exit 1; }
+}
+install_production() {
+  [ -f database/data/kontrak-awal.json ] || echo "⚠ database/data/kontrak-awal.json belum ada: data awal kontrak tidak akan diimpor (unggah dulu bila diperlukan)."
+  if [ -f database/data/kontrak-awal.json ]; then
+    "$PHP_BIN" artisan sentra:install-production
+  else
+    "$PHP_BIN" artisan sentra:install-production --no-contracts
+  fi
+  sed -i "s|^ARCHIVE_DEMO_MODE=.*|ARCHIVE_DEMO_MODE=false|" .env
+}
+
+if [ "$MODE" = "--produksi" ]; then
+  echo "⚠ Beralih ke PRODUKSI: semua tabel (termasuk data demo) dihapus, lalu diisi data referensi, akun nyata & data awal kontrak."
+  confirm PRODUKSI
+  "$PHP_BIN" artisan migrate:fresh --force
+  install_production
+elif [ "$MODE" = "--reset" ] || [ "$MODE" = "--demo" ]; then
+  echo "⚠ Reset DEMO: semua tabel dihapus lalu diisi ulang data demo (akun @gpch.test)."
+  confirm DEMO
   "$PHP_BIN" artisan migrate:fresh --seed --force
+  sed -i "s|^ARCHIVE_DEMO_MODE=.*|ARCHIVE_DEMO_MODE=true|" .env
 elif "$PHP_BIN" artisan migrate:status 2>/dev/null | grep -q "create_archive_tables.*Ran"; then
   echo "→ Database sudah terpasang; menjalankan migrasi baru saja (data tidak dihapus)."
   "$PHP_BIN" artisan migrate --force
 else
-  echo "→ Instalasi pertama: membuat tabel & data demo Grand Pasundan…"
-  "$PHP_BIN" artisan migrate --seed --force
+  echo "→ Instalasi pertama (produksi): membuat tabel, data referensi, akun & data awal kontrak…"
+  "$PHP_BIN" artisan migrate --force
+  install_production
 fi
 
 # --- optimasi produksi ---
@@ -69,7 +92,7 @@ echo ""
 echo "======================================================"
 echo " ✓ SENTRA terpasang di: $APP_DIR"
 echo "   Buka: $(grep '^APP_URL=' .env | cut -d= -f2)"
-echo "   Login demo: gm@gpch.test / password"
+if grep -q '^ARCHIVE_DEMO_MODE=true' .env; then echo "   Mode DEMO — login: gm@gpch.test / password"; else echo "   Mode PRODUKSI — login dengan akun yang dibuat saat instalasi. Panduan: menu Bantuan → Panduan Penggunaan"; fi
 echo ""
 echo " Cron (cPanel → Cron Jobs, setiap menit):"
 echo "   $PHP_BIN $APP_DIR/artisan schedule:run >> /dev/null 2>&1"

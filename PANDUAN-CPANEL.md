@@ -45,7 +45,17 @@ ls sentra                        # pastikan ada: app  artisan  public  vendor  d
 
 > Kalau document root tidak bisa diubah, folder aplikasi sudah dilengkapi `.htaccess` cadangan yang meneruskan semua request ke `public/` dan memblokir file sensitif. Meski begitu, mengarahkan document root ke `public` tetap cara yang paling aman.
 
-## Langkah 3 — Jalankan instalasi dari Terminal
+## Langkah 3 — Unggah data awal kontrak (produksi)
+
+Data awal kontrak/SPK hasil olahan Excel *Update Data SPK 2022–2025–2026* ada di file `kontrak-awal.json`. File ini **tidak ikut di GitHub/zip** karena berisi data mitra dan kontrak. Unggah lewat **File Manager** ke:
+
+```
+~/sentra/database/data/kontrak-awal.json
+```
+
+Kalau dilewati, instalasi tetap jalan tetapi tanpa data awal kontrak.
+
+## Langkah 4 — Jalankan instalasi dari Terminal
 
 Buka **cPanel → Terminal**, lalu jalankan:
 
@@ -59,15 +69,17 @@ Skrip ini akan melakukan langkah berikut secara otomatis:
 2. Membuat `.env` dari `deploy/.env.cpanel`. URL, nama database, dan user sudah terisi.
 3. **Meminta password database**, lalu menyimpannya di `.env`.
 4. Membuat `APP_KEY`, mengatur izin folder `storage/` dan `bootstrap/cache/`.
-5. Membuat tabel dan **mengisi data demo Grand Pasundan Convention Hotel**.
-6. Menjalankan cache konfigurasi, route, dan view untuk produksi.
+5. Membuat tabel dan mengisi **data referensi GPCH** (entitas, departemen termasuk Purchasing, jenis dokumen, jadwal retensi). Tidak ada akun atau dokumen demo.
+6. **Menanyakan dua akun pertama**: Document Controller (Corporate Secretary, pemilik data awal) dan IT Admin (pengelola akun). Isi nama, email asli, dan kata sandi minimal 10 karakter.
+7. Mengimpor **data awal kontrak** dari `kontrak-awal.json` (93 kontrak) dan mengatur `ARCHIVE_DEMO_MODE=false`.
+8. Menjalankan cache konfigurasi, route, dan view untuk produksi.
 
 Kalau berhasil, akan muncul pesan `✓ SENTRA terpasang`. Buka **https://sentra.gpchotel.com**.
 
 > Kalau skrip gagal mendeteksi PHP, tentukan path-nya secara manual:
 > `PHP_BIN=/opt/cpanel/ea-php83/root/usr/bin/php bash deploy/install-cpanel.sh`
 
-## Langkah 4 — Cron untuk pengingat otomatis
+## Langkah 5 — Cron untuk pengingat otomatis
 
 Buka **cPanel → Cron Jobs → Add New Cron Job**, pilih **Once Per Minute (\* \* \* \* \*)**, lalu isi command:
 
@@ -80,21 +92,27 @@ Sesuaikan path PHP dengan yang ditampilkan di akhir skrip instalasi. Cron ini me
 - eskalasi persetujuan yang melewati SLA (setiap jam),
 - evaluasi retensi arsip (setiap hari pukul 01:00 WIB).
 
-## Langkah 5 — Uji & amankan
+## Langkah 6 — Login pertama & tambah pengguna
 
-1. Login dengan `gm@gpch.test` / `password`. Daftar akun demo lain tampil di halaman login.
-2. **Karena situs dapat diakses publik**, segera ganti kata sandi semua akun demo:
+1. Login dengan akun **IT Admin**. Saat membuka menu Administrasi, SENTRA meminta kode MFA: halaman verifikasi menampilkan **kunci penyiapan** untuk dimasukkan ke Google/Microsoft Authenticator (hanya tampil sampai verifikasi pertama berhasil).
+2. Buka **Administrasi → Pengguna & Peran**, tambahkan pengguna lain (GM, Legal, Finance, kepala departemen, staf). Kata sandi sementara tampil sekali; sampaikan lewat kanal aman. Pengguna menggantinya sendiri di menu **Akun Saya**.
+3. Tetapkan kepala departemen agar alur review dan pengingat masa berlaku sampai ke orang yang tepat.
+4. Login dengan akun **Document Controller**, buka **Repository**, cari tag `data awal`, lalu lampirkan scan kontrak asli lewat kotak *Lampirkan scan dokumen asli* dan periksa catatan *Perlu dicek* di deskripsi.
+5. Semua pengguna dapat membaca **Bantuan → Panduan Penggunaan** (lengkap dengan tangkapan layar, per peran).
+
+## Beralih dari demo ke produksi
+
+Kalau server saat ini masih berisi data demo (akun `@gpch.test`):
+
+1. **Backup** database dan folder `storage/app/private/archive` bila ada yang ingin disimpan.
+2. Perbarui file aplikasi ke versi ini, lalu unggah `database/data/kontrak-awal.json` (Langkah 3).
+3. Jalankan:
    ```bash
    cd ~/sentra
-   php artisan archive:set-password --all-demo          # ganti semua akun sekaligus
-   php artisan archive:set-password gm@gpch.test        # atau per akun
+   bash deploy/install-cpanel.sh --produksi
    ```
-   Kalau `php` di Terminal bukan versi 8.3, pakai path lengkap, misalnya `/opt/cpanel/ea-php83/root/usr/bin/php artisan ...`.
-3. Setelah masa demo selesai, buka `.env` dan ubah `ARCHIVE_DEMO_MODE=false`. Setelah itu daftar akun demo dan kode MFA tidak lagi tampil di layar. Lalu jalankan:
-   ```bash
-   php artisan config:cache
-   ```
-   Dengan mode demo nonaktif, pengguna memasukkan kode MFA dari aplikasi autentikator (Google atau Microsoft Authenticator). Secret per pengguna ditampilkan di halaman verifikasi MFA.
+   Ketik `PRODUKSI` untuk konfirmasi. **Semua data demo dihapus**, lalu skrip menanyakan akun Document Controller & IT Admin dan mengimpor data awal kontrak.
+4. Hapus file dokumen demo lama bila perlu: `rm -rf storage/app/private/archive/gpch storage/app/private/archive/gbk`.
 
 ---
 
@@ -102,7 +120,10 @@ Sesuaikan path PHP dengan yang ditampilkan di akhir skrip instalasi. Cron ini me
 
 | Keperluan | Perintah (dari `~/sentra`) |
 |---|---|
-| Reset data demo (hapus semua & isi ulang) | `bash deploy/install-cpanel.sh --reset` |
+| Pasang ulang produksi (hapus semua, akun & data awal baru) | `bash deploy/install-cpanel.sh --produksi` |
+| Kembali ke data demo (hapus semua & isi demo) | `bash deploy/install-cpanel.sh --demo` |
+| Reset MFA pengguna dari Terminal | `php artisan archive:reset-mfa email@gpchotel.com` |
+| Ganti kata sandi pengguna dari Terminal | `php artisan archive:set-password email@gpchotel.com` |
 | Bersihkan cache setelah mengubah `.env` | `php artisan optimize:clear && php artisan config:cache` |
 | Kirim pengingat masa berlaku sekarang | `php artisan archive:reminders` |
 | Lihat log error | `tail -n 50 storage/logs/laravel-$(date +%F).log` |

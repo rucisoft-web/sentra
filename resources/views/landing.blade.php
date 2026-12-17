@@ -30,7 +30,7 @@
             <a href="#keamanan" class="hover:text-navy-700">Keamanan</a>
         </nav>
         <div class="ml-auto md:ml-4 flex items-center gap-2">
-            <a href="{{ auth()->check() ? route('dashboard') : route('login') }}" class="btn btn-primary btn-sm sm:!py-2 sm:!px-4">{{ auth()->check() ? 'Buka Dashboard' : 'Masuk Demo' }}</a>
+            <a href="{{ auth()->check() ? route('dashboard') : route('login') }}" class="btn btn-primary btn-sm sm:!py-2 sm:!px-4">{{ auth()->check() ? 'Buka Dashboard' : (config('archive.demo_mode') ? 'Masuk Demo' : 'Masuk') }}</a>
             <button class="md:hidden p-2 border-2 border-slate-200 rounded-md text-navy-700" data-toggle="mnav" aria-label="Menu"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
         </div>
     </div>
@@ -47,7 +47,7 @@
             <h1 class="text-4xl sm:text-5xl font-bold text-marun-800 leading-[1.1]">Arsip korporasi yang <span class="relative whitespace-nowrap"><span class="relative z-10">otentik</span><span class="absolute left-0 right-0 bottom-1 h-3 bg-gold-100 -z-0"></span></span>, mudah ditemukan, dan terkendali.</h1>
             <p class="mt-5 text-lg text-slate-600 max-w-xl"><b>SENTRA</b> adalah pusat arsip resmi perusahaan yang menyimpan, mengatur, menelusuri, menyetujui, melindungi dan mempertahankan dokumen sepanjang siklus hidupnya — sehingga setiap keputusan memiliki bukti, setiap kewajiban hukum terpantau, dan arsip tidak lagi bergantung pada individu.</p>
             <div class="mt-7 flex flex-wrap gap-3">
-                <a href="{{ route('login') }}" class="btn btn-primary !px-6 !py-3 !text-base">Coba demo Grand Pasundan</a>
+                <a href="{{ route('login') }}" class="btn btn-primary !px-6 !py-3 !text-base">{{ config('archive.demo_mode') ? 'Coba demo Grand Pasundan' : 'Masuk ke SENTRA' }}</a>
                 <a href="#fitur" class="btn btn-outline !px-6 !py-3 !text-base">Lihat fitur</a>
             </div>
             <div class="mt-8 grid grid-cols-3 gap-3 max-w-md">
@@ -304,6 +304,7 @@
 <section class="py-16 sm:py-20">
     <div class="max-w-5xl mx-auto px-4 sm:px-6">
         <div class="card !border-2 !border-navy-700 shadow-[8px_8px_0_#B8862B] p-6 sm:p-10 grid md:grid-cols-3 gap-6 items-center">
+            @if(config('archive.demo_mode'))
             <div class="md:col-span-2">
                 <div class="section-title mb-2">Demo: Grand Pasundan Convention Hotel</div>
                 <h2 class="text-2xl sm:text-3xl font-bold text-marun-800">Jelajahi SENTRA dengan data hotel yang realistis.</h2>
@@ -313,6 +314,17 @@
                 <a href="{{ route('login') }}" class="btn btn-primary !py-3 !text-base">Masuk ke demo</a>
                 <div class="text-xs text-slate-500 text-center">Pilih akun demo di halaman masuk · kata sandi <span class="doc-code">password</span></div>
             </div>
+            @else
+            <div class="md:col-span-2">
+                <div class="section-title mb-2">Grand Pasundan Convention Hotel</div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-marun-800">Arsip resmi GPCH kini dikelola di SENTRA.</h2>
+                <p class="text-slate-600 mt-2">Masuk dengan akun kantor Anda untuk mencari dokumen, mengajukan review dan persetujuan, serta memantau masa berlaku kontrak dan perizinan. Belum punya akun atau lupa kata sandi? Hubungi IT Admin.</p>
+            </div>
+            <div class="flex flex-col gap-2">
+                <a href="{{ auth()->check() ? route('dashboard') : route('login') }}" class="btn btn-primary !py-3 !text-base">{{ auth()->check() ? 'Buka Dashboard' : 'Masuk' }}</a>
+                <div class="text-xs text-slate-500 text-center">Panduan penggunaan tersedia setelah masuk, di menu Bantuan</div>
+            </div>
+            @endif
         </div>
     </div>
 </section>

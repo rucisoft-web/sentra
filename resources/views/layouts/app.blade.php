@@ -32,6 +32,10 @@
             ['reports.index', 'Laporan & KPI', 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6h6zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0h6m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14h-6z', null],
             ['audit.index', 'Audit Trail', 'M9 12l2 2 4-4m5.6-4A12 12 0 0112 2.9 12 12 0 013.4 6 12 12 0 0012 21a12 12 0 008.6-15z', null],
         ]],
+        ['Bantuan', [
+            ['guide.index', 'Panduan Penggunaan', 'M12 6.25v13M12 6.25C10.8 5.5 9.2 5 7.5 5S4.2 5.5 3 6.25v13C4.2 18.5 5.8 18 7.5 18s3.3.5 4.5 1.25m0-13C13.2 5.5 14.8 5 16.5 5s3.3.5 4.5 1.25v13C19.8 18.5 18.2 18 16.5 18s-3.3.5-4.5 1.25', null],
+            ['account.password', 'Akun Saya', 'M12 11a4 4 0 100-8 4 4 0 000 8zm-7 10v-1a7 7 0 0114 0v1', null],
+        ]],
         ['Administrasi', [
             ['admin.users.index', 'Pengguna & Peran', 'M12 4.4a4 4 0 110 5.3M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.2M13 7a4 4 0 11-8 0 4 4 0 018 0z', null],
             ['admin.master.index', 'Master Data', 'M4 7v10c0 2 3.6 4 8 4s8-2 8-4V7M4 7c0 2 3.6 4 8 4s8-2 8-4M4 7c0-2 3.6-4 8-4s8 2 8 4', null],

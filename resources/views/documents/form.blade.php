@@ -41,8 +41,9 @@
         @unless($document->exists)
         <div class="card card-accent border-l-indigo-600 p-5">
             <div class="section-title mb-3">File (versi 0.1 draft)</div>
-            <input type="file" name="file" class="input" required accept=".{{ implode(',.', config('archive.allowed_mimes')) }}">
-            <div class="text-xs text-slate-500 mt-2">PDF/DOCX/XLSX/PNG/JPG, maks {{ round(config('archive.max_upload_kb')/1024) }} MB. Divalidasi MIME, dienkripsi & disimpan di storage privat dengan checksum SHA-256.</div>
+            <label class="block mb-3"><span class="text-xs font-semibold text-slate-600">File utama *</span><input type="file" name="file" class="input" required accept=".{{ implode(',.', config('archive.allowed_mimes')) }}"></label>
+            <label class="block"><span class="text-xs font-semibold text-slate-600">Lampiran tambahan (opsional, bisa pilih beberapa file)</span><input type="file" name="extra_files[]" multiple class="input" accept=".{{ implode(',.', config('archive.allowed_mimes')) }}"></label>
+            <div class="text-xs text-slate-500 mt-2">Dokumen yang terdiri dari beberapa file (mis. legalitas: akta, SK Kemenkumham, NIB) cukup didaftarkan sekali: pilih file utama, lalu pilih file lainnya sekaligus di lampiran tambahan (maks. 20 file). PDF/DOCX/XLSX/PNG/JPG, maks {{ round(config('archive.max_upload_kb')/1024) }} MB per file. Divalidasi MIME, dienkripsi & disimpan di storage privat dengan checksum SHA-256.</div>
         </div>
         @endunless
         @if($document->status === 'published')

@@ -30,6 +30,7 @@ class DocumentVersion extends Model
     public function document() { return $this->belongsTo(Document::class); }
     public function uploader() { return $this->belongsTo(User::class, 'uploaded_by'); }
     public function approver() { return $this->belongsTo(User::class, 'approved_by'); }
+    public function files() { return $this->hasMany(DocumentVersionFile::class)->orderBy('sort'); }
 
     public function label(): string { return 'v'.$this->major.'.'.$this->minor; }
 
