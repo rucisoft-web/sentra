@@ -28,6 +28,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/documents/{document}/versions/{version}/preview', [Controllers\FileController::class, 'preview'])->name('documents.preview');
     Route::get('/documents/{document}/versions/{version}/raw', [Controllers\FileController::class, 'raw'])->name('documents.raw');
     Route::get('/documents/{document}/versions/{version}/download', [Controllers\FileController::class, 'download'])->name('documents.download');
+    Route::get('/documents/{document}/versions/{version}/files/{file}/preview', [Controllers\FileController::class, 'previewFile'])->name('documents.files.preview');
+    Route::get('/documents/{document}/versions/{version}/files/{file}/raw', [Controllers\FileController::class, 'rawFile'])->name('documents.files.raw');
+    Route::get('/documents/{document}/versions/{version}/files/{file}/download', [Controllers\FileController::class, 'downloadFile'])->name('documents.files.download');
     Route::post('/documents/{document}/versions', [Controllers\DocumentController::class, 'uploadVersion'])->name('documents.versions.store');
     Route::post('/documents/{document}/attach-scan', [Controllers\DocumentController::class, 'attachScan'])->middleware('mfa')->name('documents.attach-scan');
     Route::get('/documents/{document}/compare', [Controllers\DocumentController::class, 'compare'])->name('documents.compare');

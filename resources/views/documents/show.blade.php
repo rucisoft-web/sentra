@@ -88,6 +88,20 @@
                     <div class="text-xs text-slate-500">{{ $v->change_note }} — {{ $v->uploader->name }}, {{ $v->created_at->format('d/m/Y') }}
                         @if($v->approver) · disahkan {{ $v->approver->name }} {{ $v->approved_at?->format('d/m/Y') }}@endif</div>
                     @if($v->checksum)<div class="doc-code text-[10.5px] text-slate-400 truncate" title="SHA-256">SHA-256 {{ $v->checksum }}</div>@endif
+                    @if($v->files->isNotEmpty())
+                    <div class="mt-2 space-y-1">
+                        <div class="text-[11px] font-semibold text-slate-500">{{ $v->files->count() + 1 }} file dalam versi ini · lampiran tambahan:</div>
+                        @foreach($v->files as $f)
+                        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1">
+                            <span class="text-slate-400">{{ $f->sort }}.</span><span class="flex-1 min-w-0 break-all">{{ $f->original_name }} <span class="text-slate-400">· {{ $f->sizeLabel() }}</span></span>
+                            @if($f->object_key)
+                            <a href="{{ route('documents.files.preview', [$document, $v, $f]) }}" class="font-semibold text-navy-600">Preview</a>
+                            @if($canDownload)<a href="{{ route('documents.files.download', [$document, $v, $f]) }}" class="font-semibold text-navy-600">Unduh</a>@endif
+                            @endif
+                        </div>
+                        @endforeach
+                    </div>
+                    @endif
                 </div>
                 @if($v->object_key)
                 <div class="flex gap-2 shrink-0">
@@ -197,7 +211,8 @@
         <div class="section-title">Lampirkan scan dokumen asli</div>
         <p class="text-xs text-slate-600">Dokumen ini berasal dari data awal dan belum memiliki file. Unggah scan dokumen yang sudah ditandatangani; file langsung menjadi versi berlaku v1.0 (memerlukan MFA, tercatat di audit trail).</p>
         <form method="POST" action="{{ route('documents.attach-scan', $document) }}" enctype="multipart/form-data" class="space-y-2">@csrf
-            <input type="file" name="file" class="input" required>
+            <label class="block"><span class="text-xs font-semibold text-slate-600">File utama *</span><input type="file" name="file" class="input" required></label>
+            <label class="block"><span class="text-xs font-semibold text-slate-600">Lampiran tambahan (opsional, bisa pilih beberapa)</span><input type="file" name="extra_files[]" multiple class="input"></label>
             <input name="change_note" placeholder="Keterangan (opsional), mis. scan asli dari Binder Hijau" class="input">
             <button class="btn btn-gold btn-sm w-full">Lampirkan scan (MFA)</button>
         </form>
@@ -214,7 +229,8 @@
         @endif
         @unless($active)
         <form method="POST" action="{{ route('documents.versions.store', $document) }}" enctype="multipart/form-data" class="space-y-2">@csrf
-            <input type="file" name="file" class="input" required>
+            <label class="block"><span class="text-xs font-semibold text-slate-600">File utama *</span><input type="file" name="file" class="input" required></label>
+            <label class="block"><span class="text-xs font-semibold text-slate-600">Lampiran tambahan (opsional, bisa pilih beberapa)</span><input type="file" name="extra_files[]" multiple class="input"></label>
             <div class="flex gap-3 text-sm"><label><input type="radio" name="level" value="minor" checked> Minor ({{ $latest?->major ?? 0 }}.{{ ($latest?->minor ?? 0) + 1 }})</label><label><input type="radio" name="level" value="major"> Major ({{ ($latest?->major ?? 0) + 1 }}.0)</label></div>
             <input name="change_note" placeholder="Catatan perubahan" class="input" required>
             <button class="btn btn-primary btn-sm w-full">Unggah versi baru (check-in)</button>

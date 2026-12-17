@@ -43,6 +43,8 @@ class UserController extends Controller
     {
         $this->requireRole('it_admin');
         $data = $request->validate([
+            'name' => 'required|string|max:120', 'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id)],
+            'position' => 'nullable|string|max:120',
             'role' => ['required', Rule::in(array_keys(User::ROLES))], 'department_id' => 'required|exists:departments,id',
             'is_active' => 'boolean', 'can_bulk_export' => 'boolean', 'access_expires_at' => 'nullable|date',
         ]);

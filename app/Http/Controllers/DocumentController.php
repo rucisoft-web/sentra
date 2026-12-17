@@ -50,7 +50,7 @@ class DocumentController extends Controller
     {
         $this->requireRole('doc_controller', 'legal', 'finance', 'hr', 'dept_head', 'staff', 'bod_gm');
         $data = $this->validated($request);
-        $request->validate(['file' => $this->fileRules(true)]);
+        $request->validate(['file' => $this->fileRules(true)] + $this->extraFileRules());
 
         $doc = DB::transaction(function () use ($data, $request) {
             $entity = Entity::findOrFail($data['entity_id']);
@@ -91,7 +91,7 @@ class DocumentController extends Controller
             return redirect()->route('mfa.show')->with('warning', 'Dokumen Sangat Rahasia memerlukan verifikasi MFA ulang.');
         }
 
-        $document->load(['versions.uploader', 'versions.approver', 'acl.grantor', 'relations.related', 'inverseRelations.document',
+        $document->load(['versions.uploader', 'versions.approver', 'versions.files', 'acl.grantor', 'relations.related', 'inverseRelations.document',
             'links', 'workflows.steps.assignee', 'workflows.steps.delegate', 'workflows.steps.decider', 'workflows.version', 'holds.owner', 'disposalRequests',
             'type', 'category', 'department', 'owner', 'creator', 'retentionPolicy', 'entity', 'supersededBy', 'checkedOutBy']);
 
@@ -154,7 +154,7 @@ class DocumentController extends Controller
     public function uploadVersion(Request $request, Document $document)
     {
         $this->authorizeDocument($document, 'edit');
-        $request->validate(['file' => $this->fileRules(true), 'level' => 'required|in:major,minor', 'change_note' => 'required|string|max:500']);
+        $request->validate($this->extraFileRules() + ['file' => $this->fileRules(true), 'level' => 'required|in:major,minor', 'change_note' => 'required|string|max:500']);
         if ($document->activeWorkflow()) {
             return back()->with('error', 'Masih ada versi dalam proses persetujuan. Tunggu keputusan atau minta revisi.');
         }
@@ -184,7 +184,7 @@ class DocumentController extends Controller
         $this->requireRole('doc_controller');
         abort_unless(in_array($document->status, ['published', 'archived', 'superseded']) && ! $document->current_version_id && ! $document->versions()->exists(), 422,
             'Lampiran scan langsung hanya untuk data awal yang belum memiliki file.');
-        $request->validate(['file' => $this->fileRules(true), 'change_note' => 'nullable|string|max:500']);
+        $request->validate($this->extraFileRules() + ['file' => $this->fileRules(true), 'change_note' => 'nullable|string|max:500']);
 
         DB::transaction(function () use ($request, $document) {
             $v = $this->storeVersion($document, $request, 1, 0, $request->change_note ?: 'Scan dokumen asli (data awal)');
@@ -369,6 +369,14 @@ class DocumentController extends Controller
         return [$required ? 'required' : 'nullable', 'file', 'max:'.config('archive.max_upload_kb'), 'mimes:'.implode(',', config('archive.allowed_mimes'))];
     }
 
+    /** Lampiran tambahan opsional: beberapa file sekaligus (mis. akta + SK + NIB untuk dokumen legalitas). */
+    private function extraFileRules(): array
+    {
+        return ['extra_files' => 'nullable|array|max:'.self::MAX_EXTRA_FILES, 'extra_files.*' => $this->fileRules(true)];
+    }
+
+    private const MAX_EXTRA_FILES = 20;
+
     private function storeVersion(Document $doc, Request $request, int $major, int $minor, string $note): DocumentVersion
     {
         $file = $request->file('file');
@@ -385,6 +393,14 @@ class DocumentController extends Controller
             'mime' => $mime, 'change_note' => $note, 'uploaded_by' => $request->user()->id, 'content_text' => $text,
         ]);
         AuditLogger::log('version.uploaded', $doc, 'Versi '.$v->label().' diunggah: '.$v->original_name, ['size' => $v->size], null, null, null, $v->checksum);
+
+        foreach (array_values($request->file('extra_files') ?? []) as $i => $extra) {
+            $data = file_get_contents($extra->getRealPath());
+            $f = $v->files()->create(DocumentStorage::put($doc, $data) + [
+                'sort' => $i + 1, 'original_name' => $extra->getClientOriginalName(), 'mime' => $extra->getMimeType(),
+            ]);
+            AuditLogger::log('version.uploaded', $doc, 'Lampiran '.$v->label().' #'.($i + 1).' diunggah: '.$f->original_name, ['size' => $f->size, 'file_id' => $f->id], null, null, null, $f->checksum);
+        }
         return $v;
     }
 

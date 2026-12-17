@@ -19,6 +19,8 @@ class ProductionInstallTest extends TestCase
 
     protected function setUp(): void
     {
+        // Kelas uji lain mungkin sudah mengisi data demo: mulai dari database kosong seperti server produksi baru.
+        \Illuminate\Foundation\Testing\RefreshDatabaseState::$migrated = false;
         parent::setUp();
         $this->dataFile = database_path('data/kontrak-awal.json');
         if (is_file($this->dataFile)) $this->backup = file_get_contents($this->dataFile);

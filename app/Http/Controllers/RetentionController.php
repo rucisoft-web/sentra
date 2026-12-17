@@ -121,6 +121,11 @@ class RetentionController extends Controller
             foreach ($doc->versions as $v) {
                 $manifest[] = ['version' => $v->label(), 'file' => $v->original_name, 'size' => $v->size, 'sha256' => $v->checksum];
                 DocumentStorage::delete($v->object_key);
+                foreach ($v->files as $f) {
+                    $manifest[] = ['version' => $v->label().' lampiran '.$f->sort, 'file' => $f->original_name, 'size' => $f->size, 'sha256' => $f->checksum];
+                    DocumentStorage::delete($f->object_key);
+                    $f->forceFill(['object_key' => null])->saveQuietly();
+                }
                 $v->forceFill(['status' => 'destroyed', 'object_key' => null, 'content_text' => null])->saveQuietly();
             }
             $number = 'BA-MUSNAH/'.$doc->entity->code.'/'.now()->format('Y').'/'.str_pad((string) (DisposalRequest::whereNotNull('certificate_number')->count() + 1), 3, '0', STR_PAD_LEFT);
